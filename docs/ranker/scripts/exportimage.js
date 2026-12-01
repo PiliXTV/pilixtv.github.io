@@ -8,6 +8,7 @@ var EXPORT_LOGO_SRC = "/ranker/assets/logo_pbb.png";
 var EXPORT_SUN_SRC = "/ranker/assets/export/sun_empty.png";
 var EXPORT_STAR_SRC = "/ranker/assets/export/star_empty.png";
 var HOUSEMATE_PHOTO_DIR = "/ranker/assets/housemates/";
+var HOUSEMATE_PHOTO_VER = "3.0.27";
 // Longest Collab 3.0 firstname — used so all winner / minor name badges share one size.
 var EXPORT_LONGEST_NAME = "LORELAINE";
 var KAPAMILYA_RING = "#c8102e";
@@ -161,7 +162,12 @@ function exportCardKey(housemate) {
 
 function housematePhotoSrc(housemate) {
   if (!housemate || housemate.id < 0 || !housemate.shortname) return null;
-  return HOUSEMATE_PHOTO_DIR + String(housemate.shortname).toLowerCase() + ".png";
+  return (
+    HOUSEMATE_PHOTO_DIR +
+    String(housemate.shortname).toLowerCase() +
+    ".png?v=" +
+    HOUSEMATE_PHOTO_VER
+  );
 }
 
 function housemateNickname(housemate) {
