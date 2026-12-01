@@ -1,7 +1,8 @@
 /* PBB Collab 3.0 Housemates Profile — dual hexagon rings */
 (function () {
-  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.26";
+  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.27";
   var IMG_DIR = "/ranker/assets/housemates/";
+  var IMG_VER = "3.0.27";
   var panel = document.getElementById("panel-profiles");
   if (!panel) return;
 
@@ -90,7 +91,7 @@
           id: parseInt(cols[7], 10),
           moniker: cols[8] || "",
           birthday: cols[9] || "",
-          image: IMG_DIR + shortname.toLowerCase() + ".png",
+          image: IMG_DIR + shortname.toLowerCase() + ".png?v=" + IMG_VER,
           kapamilya: color === "A" || agency.indexOf("kapamilya") !== -1,
           kapuso: color === "B" || agency.indexOf("kapuso") !== -1,
           status: flags.status,
