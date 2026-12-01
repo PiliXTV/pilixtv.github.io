@@ -7,8 +7,11 @@ var EXPORT_CARD_DIR = "/ranker/assets/export/cards/";
 var EXPORT_LOGO_SRC = "/ranker/assets/logo_pbb.png";
 var EXPORT_SUN_SRC = "/ranker/assets/export/sun_empty.png";
 var EXPORT_STAR_SRC = "/ranker/assets/export/star_empty.png";
-var EXPORT_EYE_SRC = "/ranker/assets/export/pbb_eye.png";
 var HOUSEMATE_PHOTO_DIR = "/ranker/assets/housemates/";
+// Longest Collab 3.0 firstname — used so all winner / minor name badges share one size.
+var EXPORT_LONGEST_NAME = "LORELAINE";
+var KAPAMILYA_RING = "#c8102e";
+var KAPUSO_RING = "#0057b8";
 
 // CSV shortname "Shea" maps to collage filename "shereenia" (legacy cards).
 var EXPORT_NAME_ALIASES = {
@@ -141,6 +144,7 @@ async function ensureExportFonts() {
       document.fonts.load('800 64px "Archivo Black"'),
       document.fonts.load('700 22px "Outfit"'),
       document.fonts.load('800 28px "Outfit"'),
+      document.fonts.load('800 32px "Outfit"'),
     ]);
   } catch (err) {
     // Fall back to system fonts if webfont load fails.
@@ -179,7 +183,6 @@ async function generateBig4ExportImage(kapamilya, kapuso) {
   var assets = {
     sun: await loadImage(EXPORT_SUN_SRC),
     star: await loadImage(EXPORT_STAR_SRC),
-    eye: await loadImage(EXPORT_EYE_SRC),
     photos: {},
   };
 
@@ -220,16 +223,39 @@ async function generateBig4ExportImage(kapamilya, kapuso) {
   );
   stackTop = Math.max(stackTop, logoY + logoH + 14);
 
+  // Shared badge geometry: both winners match; all 2–4 badges match.
+  var badgeLayout = measureNameBadges(ctx, winnerSize, minorSize);
+
   var kapamilyaTitleY = stackTop + titleBand / 2;
   var kapamilyaPyramidY = stackTop + titleBand + 18;
   var kapusoTitleY = kapamilyaPyramidY + pyramidH + sectionGap + titleBand / 2;
   var kapusoPyramidY = kapamilyaPyramidY + pyramidH + sectionGap + titleBand + 18;
 
-  drawSectionTitle(ctx, "KAPAMILYA BIG 4", EXPORT_WIDTH / 2, kapamilyaTitleY, "#c8102e");
-  drawCirclePyramid(ctx, kapamilya, kapamilyaPyramidY, winnerSize, minorSize, pyramidGapY, assets);
+  drawSectionTitle(ctx, "KAPAMILYA BIG 4", EXPORT_WIDTH / 2, kapamilyaTitleY, KAPAMILYA_RING);
+  drawCirclePyramid(
+    ctx,
+    kapamilya,
+    kapamilyaPyramidY,
+    winnerSize,
+    minorSize,
+    pyramidGapY,
+    assets,
+    KAPAMILYA_RING,
+    badgeLayout
+  );
 
-  drawSectionTitle(ctx, "KAPUSO BIG 4", EXPORT_WIDTH / 2, kapusoTitleY, "#0057b8");
-  drawCirclePyramid(ctx, kapuso, kapusoPyramidY, winnerSize, minorSize, pyramidGapY, assets);
+  drawSectionTitle(ctx, "KAPUSO BIG 4", EXPORT_WIDTH / 2, kapusoTitleY, KAPUSO_RING);
+  drawCirclePyramid(
+    ctx,
+    kapuso,
+    kapusoPyramidY,
+    winnerSize,
+    minorSize,
+    pyramidGapY,
+    assets,
+    KAPUSO_RING,
+    badgeLayout
+  );
 
   ctx.save();
   ctx.fillStyle = "rgba(42, 31, 22, 0.7)";
@@ -271,7 +297,37 @@ function drawSectionTitle(ctx, text, x, y, color) {
   ctx.restore();
 }
 
-function drawCirclePyramid(ctx, housemates, top, winnerSize, minorSize, gapY, assets) {
+function measureNameBadges(ctx, winnerSize, minorSize) {
+  var padX = 28;
+  var winnerFont = Math.max(20, Math.round(winnerSize * 0.095));
+  var minorFont = Math.max(15, Math.round(minorSize * 0.095));
+  ctx.save();
+  ctx.font = '800 ' + winnerFont + 'px "Outfit", "Arial Black", sans-serif';
+  var winnerW = Math.ceil(ctx.measureText(EXPORT_LONGEST_NAME).width) + padX;
+  ctx.font = '800 ' + minorFont + 'px "Outfit", "Arial Black", sans-serif';
+  var minorW = Math.ceil(ctx.measureText(EXPORT_LONGEST_NAME).width) + padX;
+  ctx.restore();
+  return {
+    winnerFont: winnerFont,
+    minorFont: minorFont,
+    winnerW: winnerW,
+    minorW: minorW,
+    winnerH: Math.max(28, Math.round(winnerSize * 0.145)),
+    minorH: Math.max(22, Math.round(minorSize * 0.145)),
+  };
+}
+
+function drawCirclePyramid(
+  ctx,
+  housemates,
+  top,
+  winnerSize,
+  minorSize,
+  gapY,
+  assets,
+  ringColor,
+  badgeLayout
+) {
   var list = housemates || [];
   var cx = EXPORT_WIDTH / 2;
 
@@ -283,6 +339,8 @@ function drawCirclePyramid(ctx, housemates, top, winnerSize, minorSize, gapY, as
     cy: top + winnerSize / 2,
     size: winnerSize,
     assets: assets,
+    ringColor: ringColor,
+    badgeLayout: badgeLayout,
   });
 
   // Ranks 2–4 — row under winner
@@ -298,6 +356,8 @@ function drawCirclePyramid(ctx, housemates, top, winnerSize, minorSize, gapY, as
       cy: rowY,
       size: minorSize,
       assets: assets,
+      ringColor: ringColor,
+      badgeLayout: badgeLayout,
     });
   }
 }
@@ -309,6 +369,8 @@ function drawRankCircle(ctx, opts) {
   var cy = opts.cy;
   var size = opts.size;
   var assets = opts.assets;
+  var ringColor = opts.ringColor || "#cfcfcf";
+  var badgeLayout = opts.badgeLayout || {};
   var r = size / 2;
   var border = Math.max(10, Math.round(size * 0.055));
   var nick = housemateNickname(hm);
@@ -317,17 +379,16 @@ function drawRankCircle(ctx, opts) {
   var isWinner = rank === 1;
   var emptyArt = isWinner ? assets.sun : assets.star;
   var label = nick ? nick.toUpperCase() : isWinner ? "BIG WINNER" : String(rank);
-  var badgeColor = "#b0b0b0";
 
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.2)";
   ctx.shadowBlur = 14;
   ctx.shadowOffsetY = 6;
 
-  // Outer gray ring
+  // Team-colored ring (Kapamilya red / Kapuso blue)
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = "#cfcfcf";
+  ctx.fillStyle = ringColor;
   ctx.fill();
   ctx.shadowColor = "transparent";
 
@@ -361,42 +422,21 @@ function drawRankCircle(ctx, opts) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Bottom nickname / rank badge
-  var badgeW = isWinner ? size * 0.72 : size * 0.42;
-  var badgeH = Math.max(22, size * 0.13);
+  // Bottom nickname / rank badge — fixed shared sizes
+  var badgeW = isWinner ? badgeLayout.winnerW : badgeLayout.minorW;
+  var badgeH = isWinner ? badgeLayout.winnerH : badgeLayout.minorH;
+  var fontSize = isWinner ? badgeLayout.winnerFont : badgeLayout.minorFont;
   var badgeX = cx - badgeW / 2;
   var badgeY = cy + r - badgeH * 0.55;
-  ctx.fillStyle = badgeColor;
+  ctx.fillStyle = "#b0b0b0";
   roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 4);
   ctx.fill();
 
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  var fontSize = isWinner
-    ? Math.max(14, Math.round(size * 0.075))
-    : Math.max(16, Math.round(size * 0.11));
-  if (nick && nick.length > 10) fontSize = Math.max(12, fontSize - 2);
   ctx.font = '800 ' + fontSize + 'px "Outfit", "Arial Black", sans-serif';
-  ctx.fillText(label, cx, badgeY + badgeH / 2 + 1, badgeW - 10);
-
-  // Top eye logo badge
-  var eyeSize = isWinner ? size * 0.22 : size * 0.26;
-  var eyeCy = cy - r + eyeSize * 0.15;
-  ctx.beginPath();
-  ctx.arc(cx, eyeCy, eyeSize / 2 + 3, 0, Math.PI * 2);
-  ctx.fillStyle = "#e3e3e3";
-  ctx.fill();
-  if (assets.eye) {
-    drawContainImage(
-      ctx,
-      assets.eye,
-      cx - eyeSize / 2,
-      eyeCy - eyeSize / 2,
-      eyeSize,
-      eyeSize
-    );
-  }
+  ctx.fillText(label, cx, badgeY + badgeH / 2 + 1, badgeW - 12);
 
   ctx.restore();
 }
