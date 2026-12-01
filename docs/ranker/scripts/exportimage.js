@@ -434,7 +434,7 @@ function drawRankCircle(ctx, opts) {
   var fontSize = isWinner ? badgeLayout.winnerFont : badgeLayout.minorFont;
   var badgeX = cx - badgeW / 2;
   var badgeY = cy + r - badgeH * 0.55;
-  ctx.fillStyle = "#b0b0b0";
+  ctx.fillStyle = ringColor;
   roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 4);
   ctx.fill();
 
