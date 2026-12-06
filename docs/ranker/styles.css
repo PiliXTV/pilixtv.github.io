@@ -813,26 +813,41 @@ body.nominated-float-open {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px 16px;
+  gap: 22px 28px;
 }
 
 .nominated-float__card {
+  --card-rot: -22deg;
   margin: 0;
   width: min(150px, 28vw);
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.28));
+  transform: rotate(var(--card-rot));
   animation: nominatedCardIn 0.45s ease-out both;
 }
 
 .nominated-float__card:nth-child(2) {
+  --card-rot: 24deg;
   animation-delay: 0.06s;
 }
 
 .nominated-float__card:nth-child(3) {
+  --card-rot: -26deg;
   animation-delay: 0.12s;
 }
 
 .nominated-float__card:nth-child(4) {
+  --card-rot: 20deg;
   animation-delay: 0.18s;
+}
+
+.nominated-float__card:nth-child(5) {
+  --card-rot: -24deg;
+  animation-delay: 0.24s;
+}
+
+.nominated-float__card:nth-child(6) {
+  --card-rot: 22deg;
+  animation-delay: 0.3s;
 }
 
 .nominated-float__card img {
@@ -875,11 +890,11 @@ body.nominated-float-open {
 @keyframes nominatedCardIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(14px) rotate(var(--card-rot));
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) rotate(var(--card-rot));
   }
 }
 
@@ -961,7 +976,7 @@ body.nominated-float-open {
   }
 
   .nominated-float__cards {
-    gap: 10px 10px;
+    gap: 18px 18px;
   }
 
   .nominated-float__title {
