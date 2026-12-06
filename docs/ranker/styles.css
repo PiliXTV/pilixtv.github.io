@@ -817,7 +817,7 @@ body.nominated-float-open {
 }
 
 .nominated-float__card {
-  --card-rot: -22deg;
+  --card-rot: 10deg;
   margin: 0;
   width: min(150px, 28vw);
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.28));
@@ -826,27 +826,22 @@ body.nominated-float-open {
 }
 
 .nominated-float__card:nth-child(2) {
-  --card-rot: 24deg;
   animation-delay: 0.06s;
 }
 
 .nominated-float__card:nth-child(3) {
-  --card-rot: -26deg;
   animation-delay: 0.12s;
 }
 
 .nominated-float__card:nth-child(4) {
-  --card-rot: 20deg;
   animation-delay: 0.18s;
 }
 
 .nominated-float__card:nth-child(5) {
-  --card-rot: -24deg;
   animation-delay: 0.24s;
 }
 
 .nominated-float__card:nth-child(6) {
-  --card-rot: 22deg;
   animation-delay: 0.3s;
 }
 
