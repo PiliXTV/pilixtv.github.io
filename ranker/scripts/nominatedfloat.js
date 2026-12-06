@@ -22,7 +22,7 @@ function nominatedCardSrc(housemate) {
     typeof exportCardKey === "function" ? exportCardKey(housemate) : null;
   if (!key) return null;
   var dir = typeof EXPORT_CARD_DIR === "string" ? EXPORT_CARD_DIR : "/ranker/assets/export/cards/";
-  return dir + key + ".png?v=3.0.31";
+  return dir + key + ".png?v=3.0.32";
 }
 
 function renderNominatedCards(container, list) {
