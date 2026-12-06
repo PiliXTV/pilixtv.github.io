@@ -8,7 +8,7 @@ var EXPORT_LOGO_SRC = "/ranker/assets/logo_pbb.png";
 var EXPORT_SUN_SRC = "/ranker/assets/export/sun_empty.png";
 var EXPORT_STAR_SRC = "/ranker/assets/export/star_empty.png";
 var HOUSEMATE_PHOTO_DIR = "/ranker/assets/housemates/";
-var HOUSEMATE_PHOTO_VER = "3.0.30";
+var HOUSEMATE_PHOTO_VER = "3.0.32";
 // Longest Collab 3.0 firstname — used so all winner / minor name badges share one size.
 var EXPORT_LONGEST_NAME = "LORELAINE";
 var KAPAMILYA_RING = "#c8102e";
