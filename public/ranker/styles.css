@@ -817,7 +817,7 @@ body.nominated-float-open {
 }
 
 .nominated-float__card {
-  --card-rot: 10deg;
+  --card-rot: 5deg;
   margin: 0;
   width: min(150px, 28vw);
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.28));
