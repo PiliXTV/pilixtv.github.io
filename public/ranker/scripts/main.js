@@ -7,7 +7,7 @@ var pendingRankingIds = null;
 document.addEventListener("DOMContentLoaded", async function () {
   ranking = newRanking();
   pendingRankingIds = parseRankingIdsFromUrl();
-  await readFromCSV("/ranker/housemate_info.csv?v=3.0.27");
+  await readFromCSV("/ranker/housemate_info.csv?v=3.0.28");
   if (pendingRankingIds) {
     applyRankingIds(pendingRankingIds);
   }
@@ -243,7 +243,7 @@ function populateTableEntry(housemate) {
   return `
     <div class="table__entry ${evictedClass}">
       <div class="table__entry-icon">
-        <img class="table__entry-img" src="/ranker/assets/housemates/${housemate.image}?v=3.0.27" alt="${housemate.shortname}" />
+        <img class="table__entry-img" src="/ranker/assets/housemates/${housemate.image}?v=3.0.28" alt="${housemate.shortname}" />
         <div class="table__entry-icon-border ${housemate.agencycolor.toLowerCase()}-rank-border"></div>
         ${nominated ? '<div class="table__entry-nominated"></div>' : ""}
         ${immunity ? '<div class="table__entry-immunity"></div>' : ""}
@@ -267,7 +267,7 @@ function populateRankingEntry(housemate, displayRank, absoluteIndex) {
   return `
     <div class="ranking__entry-view ${evictedClass}">
       <div class="ranking__entry-icon">
-        <img class="ranking__entry-img" src="/ranker/assets/housemates/${housemate.image}?v=3.0.27" alt="${housemate.shortname}" />
+        <img class="ranking__entry-img" src="/ranker/assets/housemates/${housemate.image}?v=3.0.28" alt="${housemate.shortname}" />
         <div class="ranking__entry-icon-border ${housemate.agencycolor.toLowerCase()}-rank-border" data-rankid="${absoluteIndex}"></div>
         ${nominated ? '<div class="ranking__entry-nominated"></div>' : ""}
         ${immunity ? '<div class="ranking__entry-immunity"></div>' : ""}
