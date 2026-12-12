@@ -1,5 +1,7 @@
 (function () {
   var TAB_KEY = 'pilix_app_tab'
+  // Set true to show the PBB Collab 3.0 Livestream tab again.
+  var LIVESTREAM_ENABLED = false
   var VALID = { profiles: 1, ranker: 1, livestream: 1 }
   var livestream = document.getElementById('panel-livestream')
   var ranker = document.getElementById('panel-ranker')
@@ -13,6 +15,7 @@
   function normalizeTab(tab) {
     var t = String(tab || '').toLowerCase()
     if (t === 'profile' || t === 'housemates' || t === 'hm') return 'profiles'
+    if (t === 'livestream' && !LIVESTREAM_ENABLED) return 'profiles'
     return VALID[t] ? t : 'profiles'
   }
 
@@ -25,7 +28,7 @@
     }
     var hash = (window.location.hash || '').replace(/^#/, '').toLowerCase()
     if (hash === 'ranker' || hash.indexOf('ranker') === 0) return 'ranker'
-    if (hash === 'livestream') return 'livestream'
+    if (hash === 'livestream') return normalizeTab('livestream')
     if (
       hash === 'profiles' ||
       hash === 'profile' ||
@@ -63,6 +66,16 @@
     ranker.hidden = next !== 'ranker'
     profiles.hidden = next !== 'profiles'
     buttons.forEach(function (btn) {
+      var isLivestreamBtn = btn.getAttribute('data-app-tab') === 'livestream'
+      if (isLivestreamBtn) {
+        btn.hidden = !LIVESTREAM_ENABLED
+        btn.setAttribute('aria-hidden', LIVESTREAM_ENABLED ? 'false' : 'true')
+        if (!LIVESTREAM_ENABLED) {
+          btn.classList.remove('is-active')
+          btn.setAttribute('aria-selected', 'false')
+          return
+        }
+      }
       var active = btn.getAttribute('data-app-tab') === next
       btn.classList.toggle('is-active', active)
       btn.setAttribute('aria-selected', active ? 'true' : 'false')
@@ -93,4 +106,11 @@
   setTab(initial, false)
   // Normalize bookmarks like ?tab=profiles → clean root while staying on Profiles.
   if (initial === 'profiles') syncUrl('profiles')
+  // Drop stale livestream deep links while the tab is hidden.
+  if (!LIVESTREAM_ENABLED) {
+    var url = new URL(window.location.href)
+    if (url.searchParams.get('tab') === 'livestream' || (window.location.hash || '').replace(/^#/, '') === 'livestream') {
+      syncUrl(initial === 'ranker' ? 'ranker' : 'profiles')
+    }
+  }
 })()
