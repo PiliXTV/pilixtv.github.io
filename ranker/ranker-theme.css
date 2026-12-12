@@ -150,14 +150,6 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
-.visitor-badge {
-  background: #18181b !important;
-  color: #fff !important;
-  border: 1px solid #27272a;
-  font-family: "Outfit", sans-serif;
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
-}
-
 body[data-app-tab="ranker"] .bottom-nav,
 body[data-app-tab="ranker"] #header-viewer-badge,
 body[data-app-tab="ranker"] #stream-settings-toggle,
@@ -175,8 +167,4 @@ body[data-app-tab="ranker"] #tutorial-toggle {
   border: none;
   object-fit: contain;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
-}
-
-body[data-app-tab="livestream"] #visitor-badge {
-  display: none !important;
 }
