@@ -1,7 +1,9 @@
-/* Floating visitor counter for pbbcollab3.github.io */
+/* Floating visitor counter for pilixtv.github.io */
 (function () {
   var COUNTER_URL = "https://abacus.jasoncameron.dev/hit/pilixtv/sitevisits";
   var SESSION_KEY = "pilixtv_visitor_number";
+  // Set true to show the floating visitor badge again.
+  var SHOW_BADGE = false;
 
   function formatCount(n) {
     return Number(n).toLocaleString("en-US");
@@ -12,6 +14,11 @@
     var badge = document.getElementById("visitor-badge");
     if (!el || !badge) return;
     el.textContent = formatCount(n);
+    if (!SHOW_BADGE) {
+      badge.hidden = true;
+      badge.setAttribute("aria-hidden", "true");
+      return;
+    }
     badge.hidden = false;
     badge.setAttribute("aria-hidden", "false");
   }

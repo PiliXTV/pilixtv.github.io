@@ -37,6 +37,10 @@
   border-color: transparent;
 }
 
+.app-tab[hidden] {
+  display: none !important;
+}
+
 #panel-livestream[hidden],
 #panel-ranker[hidden],
 #panel-profiles[hidden] {
