@@ -43,6 +43,11 @@ if (existsSync(join(dist, 'ranker'))) {
   cpSync(join(dist, 'ranker'), join(root, 'ranker'), { recursive: true })
 }
 
+rmSync(join(root, 'audio'), { recursive: true, force: true })
+if (existsSync(join(dist, 'audio'))) {
+  cpSync(join(dist, 'audio'), join(root, 'audio'), { recursive: true })
+}
+
 writeFileSync(join(root, '.nojekyll'), '')
 
 console.log('Synced production build to / and docs/ for pilixtv.github.io')
