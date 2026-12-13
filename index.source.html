@@ -52,6 +52,16 @@
           </div>
         </div>
         <div class="header-right">
+          <button
+            id="bg-music-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="Mute background music"
+            aria-pressed="false"
+            title="Mute music"
+          >
+            <i class="fas fa-volume-high" aria-hidden="true"></i>
+          </button>
           <a
             class="icon-btn"
             href="https://www.iwanttfc.com"
@@ -424,7 +434,9 @@
     </div>
 
     <div id="root" hidden></div>
+    <div id="bg-music-yt" class="bg-music-yt" aria-hidden="true"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script src="/js/bg-music.js"></script>
     <script src="/js/app-tabs.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
     <script src="/js/viewer-presence.js"></script>
