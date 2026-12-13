@@ -139,6 +139,15 @@
     audio.volume = VOLUME
     audio.setAttribute('playsinline', '')
     audio.addEventListener('ended', onLocalEnded)
+    audio.addEventListener('error', function () {
+      // SPA hosts can 200 HTML for missing files — fall back to YouTube.
+      if (mode !== 'local') return
+      try {
+        audio.pause()
+      } catch (e) {}
+      audio = null
+      startYouTube()
+    })
     applyMuteState()
     if (!muted) {
       ensureLocalPlaying()
@@ -261,9 +270,20 @@
     startYouTube()
   }
 
-  fetch(LOCAL_SRC, { method: 'HEAD', cache: 'no-store' })
+  fetch(LOCAL_SRC, {
+    method: 'HEAD',
+    cache: 'no-store',
+    headers: { Accept: 'audio/*,*/*;q=0.1' },
+  })
     .then(function (res) {
-      if (res.ok) settleLocal()
+      var ct = (res.headers.get('content-type') || '').toLowerCase()
+      // Vite/SPA fallbacks often 200 HTML for missing assets — require an audio type.
+      var looksAudio =
+        res.ok &&
+        (ct.indexOf('audio/') === 0 ||
+          ct.indexOf('application/ogg') === 0 ||
+          ct.indexOf('application/octet-stream') === 0)
+      if (looksAudio) settleLocal()
       else settleYt()
     })
     .catch(function () {
