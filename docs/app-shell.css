@@ -65,3 +65,19 @@
     font-size: clamp(12px, 3.4vw, 14px);
   }
 }
+
+/* Off-screen YouTube host — keep in layout (not display:none) so playback continues. */
+.bg-music-yt {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -9999px;
+  top: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#bg-music-toggle.is-muted {
+  color: var(--text-muted);
+}
