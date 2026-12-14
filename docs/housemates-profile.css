@@ -116,10 +116,10 @@
 }
 
 .hm-orbit-center.is-focus {
-  /* Wide board for the horizontal detail card; lowered so upper inner hexes stay visible. */
+  /* Wide board for the horizontal detail card; centered in the rings. */
   width: min(92%, 560px);
   height: calc(var(--focus-photo) * 0.95);
-  top: 60%;
+  top: 50%;
   animation: none;
   pointer-events: auto;
 }
@@ -574,7 +574,7 @@ body[data-app-tab="profiles"] .livestream-offline-float {
   .hm-orbit-center.is-focus {
     width: min(96%, 420px);
     height: calc(var(--focus-photo) * 0.98);
-    top: 62%;
+    top: 50%;
   }
 
   .hm-profile-detail {
