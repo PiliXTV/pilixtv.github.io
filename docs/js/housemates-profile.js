@@ -1,8 +1,8 @@
 /* PBB Collab 3.0 Housemates Profile — dual hexagon rings */
 (function () {
-  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.44";
+  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.45";
   var IMG_DIR = "/ranker/assets/housemates/";
-  var IMG_VER = "3.0.44";
+  var IMG_VER = "3.0.45";
   var panel = document.getElementById("panel-profiles");
   if (!panel) return;
 
@@ -440,6 +440,11 @@
       detailItem("Full Name", hm.fullname) +
       detailItem("Name", hm.shortname) +
       detailItem("Monicker", hm.moniker) +
+      '<div class="hm-profile-detail__status" data-status="' +
+      statusKey(hm) +
+      '">' +
+      escapeHtml(statusLabel(hm)) +
+      "</div>" +
       "</div>" +
       '<div class="hm-profile-detail__gutter" aria-hidden="true"></div>' +
       '<div class="hm-profile-detail__col hm-profile-detail__col--right">' +
@@ -447,11 +452,6 @@
       detailItem("Birthday", hm.birthday) +
       detailItem("Location / Address", hm.location) +
       detailItem("Team", hm.agency) +
-      '<div class="hm-profile-detail__status" data-status="' +
-      statusKey(hm) +
-      '">' +
-      escapeHtml(statusLabel(hm)) +
-      "</div>" +
       "</div>";
   }
 
