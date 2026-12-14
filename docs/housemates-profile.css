@@ -105,8 +105,9 @@
 
 .hm-orbit-stage.is-detail {
   /* Open the rings enough that the focus sits in the inner-circle cavity. */
-  --split-gap: calc(var(--orbit-size) * 0.22);
-  aspect-ratio: 0.82;
+  --split-gap: calc(var(--orbit-size) * 0.24);
+  --focus-photo: min(48%, 230px);
+  aspect-ratio: 0.78;
   margin-bottom: 12px;
 }
 
@@ -119,17 +120,15 @@
   /* Same stacking band as the inner ring — not in front of the outer wheel. */
   z-index: 3;
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  transition: width 0.55s ease, top 0.55s ease, transform 0.55s ease;
+  display: block;
+  transition: width 0.55s ease, top 0.55s ease, height 0.55s ease, transform 0.55s ease;
 }
 
 .hm-orbit-center.is-focus {
-  /* Sized to the open space inside the halved inner circle. */
-  width: min(34%, 168px);
-  top: 50%;
+  /* Wide board for the horizontal detail card; lowered so upper inner hexes stay visible. */
+  width: min(92%, 560px);
+  height: calc(var(--focus-photo) * 0.95);
+  top: 60%;
   animation: none;
   pointer-events: auto;
 }
@@ -160,10 +159,14 @@
   --hex-w: 100%;
   --hex-h: calc(var(--hex-w) * 0.866);
   --hex-clip: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
-  position: relative;
-  width: 100%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--focus-photo, 48%);
   height: 0;
-  padding-bottom: 86.6%;
+  padding-bottom: calc(var(--focus-photo, 48%) * 0.866);
+  transform: translate(-50%, -50%);
+  z-index: 2;
   overflow: visible;
   animation: hm-focus-in 0.5s ease both;
 }
@@ -186,36 +189,36 @@
 }
 
 .hm-orbit-focus .hm-hex__photo {
-  inset: 7px;
+  inset: 8px;
 }
 
 .hm-orbit-focus .hm-hex__nickname {
   left: 24%;
   right: 24%;
-  bottom: 6px;
-  height: 1.3em;
-  font-size: clamp(0.7rem, 2.4vw, 0.95rem);
+  bottom: 7px;
+  height: 1.35em;
+  font-size: clamp(0.75rem, 2.6vw, 1.05rem);
 }
 
 .hm-orbit-focus .hm-hex__stamp {
-  font-size: clamp(0.55rem, 2vw, 0.75rem);
-  padding: 3px 6px;
+  font-size: clamp(0.6rem, 2.2vw, 0.85rem);
+  padding: 3px 7px;
 }
 
 .hm-orbit-focus .hm-hex__badge {
-  width: clamp(28px, 18%, 40px);
-  height: clamp(28px, 18%, 40px);
-  font-size: clamp(0.7rem, 2vw, 0.95rem);
+  width: clamp(30px, 18%, 44px);
+  height: clamp(30px, 18%, 44px);
+  font-size: clamp(0.75rem, 2.2vw, 1rem);
 }
 
 @keyframes hm-focus-in {
   from {
     opacity: 0;
-    transform: scale(0.72);
+    transform: translate(-50%, -50%) scale(0.72);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
@@ -447,93 +450,98 @@
 }
 
 .hm-profile-detail {
-  width: min(200px, 70vw);
+  /* Horizontal rectangle centered behind the big photo. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  min-height: calc(var(--focus-photo, 48%) * 0.58);
   margin: 0;
-  padding: 8px 10px 10px;
+  padding: 12px 14px;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: rgba(24, 24, 27, 0.88);
+  border-radius: 16px;
+  background: rgba(24, 24, 27, 0.9);
   box-shadow: var(--shadow-subtle);
   display: none;
   pointer-events: auto;
-  /* Stay with the inner-circle layer; no overlay elevation. */
-  position: relative;
-  z-index: 3;
+  z-index: 1;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) var(--focus-photo, 48%) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
 }
 
 .hm-profile-detail.is-open {
-  display: block;
+  display: grid;
   animation: hm-detail-in 0.45s ease 0.08s both;
 }
 
 @keyframes hm-detail-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate(-50%, -50%) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
-.hm-profile-detail__meta h2 {
-  margin: 0 0 4px;
-  font-size: clamp(0.95rem, 3.2vw, 1.1rem);
-  font-weight: 700;
-  text-align: center;
+.hm-profile-detail__col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
 }
 
-.hm-profile-detail__moniker {
-  margin: 0;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-weight: 500;
-  line-height: 1.35;
-  text-align: center;
+.hm-profile-detail__col--left {
+  text-align: left;
 }
 
-.hm-profile-detail__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 10px;
-  margin-top: 10px;
+.hm-profile-detail__col--right {
+  text-align: left;
+}
+
+.hm-profile-detail__gutter {
+  /* Reserves the center lane for the overlapping hex photo. */
+  width: 100%;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .hm-profile-detail__item {
   min-width: 0;
 }
 
-.hm-profile-detail__item--wide {
-  grid-column: 1 / -1;
-}
-
 .hm-profile-detail__item span {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .hm-profile-detail__item strong {
-  font-size: 0.92rem;
+  font-size: clamp(0.72rem, 2.1vw, 0.9rem);
   font-weight: 650;
   color: var(--text-main);
   word-break: break-word;
+  line-height: 1.25;
 }
 
 .hm-profile-detail__status {
-  display: flex;
+  display: inline-flex;
   width: fit-content;
   align-items: center;
   gap: 6px;
-  margin: 10px auto 0;
-  padding: 5px 11px;
+  margin-top: 2px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   background: var(--hover-bg);
   color: var(--text-main);
@@ -580,17 +588,28 @@ body[data-app-tab="profiles"] .livestream-offline-float {
   }
 
   .hm-orbit-stage.is-detail {
-    --split-gap: calc(var(--orbit-size) * 0.2);
+    --split-gap: calc(var(--orbit-size) * 0.22);
+    --focus-photo: min(46%, 168px);
   }
 
   .hm-orbit-center.is-focus {
-    width: min(38%, 140px);
-    top: 50%;
+    width: min(96%, 420px);
+    height: calc(var(--focus-photo) * 0.98);
+    top: 62%;
   }
 
   .hm-profile-detail {
-    width: min(170px, 62vw);
-    padding: 7px 8px 8px;
+    padding: 10px 8px;
+    min-height: calc(var(--focus-photo) * 0.62);
+    column-gap: 4px;
+  }
+
+  .hm-profile-detail__item span {
+    font-size: 0.55rem;
+  }
+
+  .hm-profile-detail__item strong {
+    font-size: 0.68rem;
   }
 
   .hm-hex--outer {
@@ -607,10 +626,6 @@ body[data-app-tab="profiles"] .livestream-offline-float {
 
   .hm-hex__photo {
     inset: 3px;
-  }
-
-  .hm-profile-detail__grid {
-    grid-template-columns: 1fr;
   }
 }
 

@@ -1,8 +1,8 @@
 /* PBB Collab 3.0 Housemates Profile — dual hexagon rings */
 (function () {
-  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.41";
+  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.42";
   var IMG_DIR = "/ranker/assets/housemates/";
-  var IMG_VER = "3.0.41";
+  var IMG_VER = "3.0.42";
   var panel = document.getElementById("panel-profiles");
   if (!panel) return;
 
@@ -449,6 +449,16 @@
     } catch (err) {}
   }
 
+  function detailItem(label, value) {
+    return (
+      '<div class="hm-profile-detail__item"><span>' +
+      label +
+      "</span><strong>" +
+      escapeHtml(value || "—") +
+      "</strong></div>"
+    );
+  }
+
   function renderDetail(hm) {
     if (!detail) return;
     if (!hm) {
@@ -458,43 +468,24 @@
     }
     detail.classList.add("is-open");
     detail.style.setProperty("--detail-border", hm.kapamilya ? "#dc2626" : "#2563eb");
-    // Photo lives in the center focus hex; details sit under it.
+    // Horizontal card behind the photo: identity left, stats right.
     detail.innerHTML =
-      '<div class="hm-profile-detail__meta">' +
-      "<h2>" +
-      escapeHtml(hm.fullname) +
-      "</h2>" +
-      '<p class="hm-profile-detail__moniker">' +
-      escapeHtml(hm.moniker || "—") +
-      "</p>" +
+      '<div class="hm-profile-detail__col hm-profile-detail__col--left">' +
+      detailItem("Full Name", hm.fullname) +
+      detailItem("Name", hm.shortname) +
+      detailItem("Monicker", hm.moniker) +
       "</div>" +
-      '<div class="hm-profile-detail__grid">' +
-      '<div class="hm-profile-detail__item"><span>Full Name</span><strong>' +
-      escapeHtml(hm.fullname || "—") +
-      "</strong></div>" +
-      '<div class="hm-profile-detail__item"><span>Nickname</span><strong>' +
-      escapeHtml(hm.shortname || "—") +
-      "</strong></div>" +
-      '<div class="hm-profile-detail__item hm-profile-detail__item--wide"><span>Monicker</span><strong>' +
-      escapeHtml(hm.moniker || "—") +
-      "</strong></div>" +
-      '<div class="hm-profile-detail__item"><span>Age</span><strong>' +
-      escapeHtml(hm.age || "—") +
-      "</strong></div>" +
-      '<div class="hm-profile-detail__item"><span>Birthday</span><strong>' +
-      escapeHtml(hm.birthday || "—") +
-      "</strong></div>" +
-      '<div class="hm-profile-detail__item hm-profile-detail__item--wide"><span>Location / Address</span><strong>' +
-      escapeHtml(hm.location || "—") +
-      "</strong></div>" +
-      '<div class="hm-profile-detail__item"><span>Team</span><strong>' +
-      escapeHtml(hm.agency || "—") +
-      "</strong></div>" +
-      "</div>" +
+      '<div class="hm-profile-detail__gutter" aria-hidden="true"></div>' +
+      '<div class="hm-profile-detail__col hm-profile-detail__col--right">' +
+      detailItem("Age", hm.age) +
+      detailItem("Birthday", hm.birthday) +
+      detailItem("Location / Address", hm.location) +
+      detailItem("Team", hm.agency) +
       '<div class="hm-profile-detail__status" data-status="' +
       statusKey(hm) +
       '">' +
       escapeHtml(statusLabel(hm)) +
+      "</div>" +
       "</div>";
   }
 
