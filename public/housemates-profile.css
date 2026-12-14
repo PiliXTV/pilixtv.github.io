@@ -104,8 +104,9 @@
 }
 
 .hm-orbit-stage.is-detail {
-  --split-gap: calc(var(--orbit-size) * 0.18);
-  aspect-ratio: 0.78;
+  /* Open the rings enough that the focus sits in the inner-circle cavity. */
+  --split-gap: calc(var(--orbit-size) * 0.22);
+  aspect-ratio: 0.82;
   margin-bottom: 12px;
 }
 
@@ -115,18 +116,20 @@
   top: 50%;
   transform: translate(-50%, -50%);
   width: 22%;
-  z-index: 6;
+  /* Same stacking band as the inner ring — not in front of the outer wheel. */
+  z-index: 3;
   pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   transition: width 0.55s ease, top 0.55s ease, transform 0.55s ease;
 }
 
 .hm-orbit-center.is-focus {
-  width: min(46%, 220px);
-  top: 42%;
+  /* Sized to the open space inside the halved inner circle. */
+  width: min(34%, 168px);
+  top: 50%;
   animation: none;
   pointer-events: auto;
 }
@@ -272,10 +275,12 @@
 
 .hm-hex--outer {
   --hex-w: 118px;
+  z-index: 4;
 }
 
 .hm-hex--inner {
   --hex-w: 72px;
+  z-index: 3;
 }
 
 .hm-hex__bob {
@@ -442,16 +447,18 @@
 }
 
 .hm-profile-detail {
-  width: min(280px, 92vw);
+  width: min(200px, 70vw);
   margin: 0;
-  padding: 10px 12px 12px;
+  padding: 8px 10px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
-  background: rgba(24, 24, 27, 0.92);
+  border-radius: 12px;
+  background: rgba(24, 24, 27, 0.88);
   box-shadow: var(--shadow-subtle);
   display: none;
   pointer-events: auto;
-  backdrop-filter: blur(8px);
+  /* Stay with the inner-circle layer; no overlay elevation. */
+  position: relative;
+  z-index: 3;
 }
 
 .hm-profile-detail.is-open {
@@ -573,17 +580,17 @@ body[data-app-tab="profiles"] .livestream-offline-float {
   }
 
   .hm-orbit-stage.is-detail {
-    --split-gap: calc(var(--orbit-size) * 0.16);
+    --split-gap: calc(var(--orbit-size) * 0.2);
   }
 
   .hm-orbit-center.is-focus {
-    width: min(52%, 180px);
-    top: 40%;
+    width: min(38%, 140px);
+    top: 50%;
   }
 
   .hm-profile-detail {
-    width: min(240px, 86vw);
-    padding: 8px 10px 10px;
+    width: min(170px, 62vw);
+    padding: 7px 8px 8px;
   }
 
   .hm-hex--outer {
