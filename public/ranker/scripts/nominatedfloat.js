@@ -1,4 +1,4 @@
-/* global housemates, exportCardKey, EXPORT_CARD_DIR, ensureExportFonts */
+/* global housemates, HOUSEMATE_PHOTO_DIR, HOUSEMATE_PHOTO_VER, ensureExportFonts */
 
 function getNominatedByTeam() {
   var kapamilya = [];
@@ -17,12 +17,17 @@ function getNominatedByTeam() {
   return { kapamilya: kapamilya, kapuso: kapuso };
 }
 
-function nominatedCardSrc(housemate) {
-  var key =
-    typeof exportCardKey === "function" ? exportCardKey(housemate) : null;
-  if (!key) return null;
-  var dir = typeof EXPORT_CARD_DIR === "string" ? EXPORT_CARD_DIR : "/ranker/assets/export/cards/";
-  return dir + key + ".png?v=3.0.46";
+function nominatedPhotoSrc(housemate) {
+  if (!housemate || housemate.id < 0 || !housemate.shortname) return null;
+  var dir =
+    typeof HOUSEMATE_PHOTO_DIR === "string"
+      ? HOUSEMATE_PHOTO_DIR
+      : "/ranker/assets/housemates/";
+  var ver =
+    typeof HOUSEMATE_PHOTO_VER === "string" ? HOUSEMATE_PHOTO_VER : "3.0.47";
+  return (
+    dir + String(housemate.shortname).toLowerCase() + ".png?v=" + ver
+  );
 }
 
 function renderNominatedCards(container, list) {
@@ -34,19 +39,30 @@ function renderNominatedCards(container, list) {
     return;
   }
   list.forEach(function (hm) {
-    var src = nominatedCardSrc(hm);
+    var src = nominatedPhotoSrc(hm);
+    var name = String(hm.shortname || hm.fullname || "?").toUpperCase();
     var figure = document.createElement("figure");
-    figure.className = "nominated-float__card";
+    figure.className =
+      "nominated-float__card" +
+      (hm.agencysm
+        ? " nominated-float__card--kapamilya"
+        : " nominated-float__card--kapuso");
     if (src) {
+      var photo = document.createElement("div");
+      photo.className = "nominated-float__photo";
       var img = document.createElement("img");
       img.src = src;
       img.alt = hm.shortname || hm.fullname || "Nominated housemate";
       img.loading = "eager";
-      figure.appendChild(img);
+      photo.appendChild(img);
+      figure.appendChild(photo);
     } else {
       figure.classList.add("nominated-float__card--fallback");
-      figure.textContent = (hm.shortname || "?").toUpperCase();
     }
+    var cap = document.createElement("figcaption");
+    cap.className = "nominated-float__name";
+    cap.textContent = name;
+    figure.appendChild(cap);
     container.appendChild(figure);
   });
 }
