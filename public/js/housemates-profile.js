@@ -1,8 +1,8 @@
 /* PBB Collab 3.0 Housemates Profile — dual hexagon rings */
 (function () {
-  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.42";
+  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.43";
   var IMG_DIR = "/ranker/assets/housemates/";
-  var IMG_VER = "3.0.42";
+  var IMG_VER = "3.0.43";
   var panel = document.getElementById("panel-profiles");
   if (!panel) return;
 
@@ -157,20 +157,6 @@
     return parts.join(" ");
   }
 
-  function normalizeAngle(deg) {
-    var a = deg % 360;
-    if (a < 0) a += 360;
-    return a;
-  }
-
-  function halfForIndex(index, total, phaseDeg, spinDeg) {
-    // CSS places i=0 at the top; 0–90 / 270–360 = top half.
-    var angle = normalizeAngle(
-      (360 * index) / Math.max(total, 1) + (phaseDeg || 0) + (spinDeg || 0)
-    );
-    return angle <= 90 || angle >= 270 ? "top" : "bottom";
-  }
-
   function fillHexChrome(root, hm, opts) {
     opts = opts || {};
     var bob = document.createElement("div");
@@ -227,12 +213,6 @@
     el.style.setProperty("--phase", String(phaseDeg || 0) + "deg");
     el.setAttribute("aria-label", hm.fullname + " profile");
     el.dataset.id = String(hm.id);
-    el.dataset.half = halfForIndex(
-      index,
-      total,
-      phaseDeg || 0,
-      ring === "outer" ? spin.outer : spin.inner
-    );
     fillHexChrome(el, hm, {});
     return el;
   }
@@ -293,17 +273,6 @@
     if (innerRing) innerRing.style.setProperty("--spin", spin.inner + "deg");
   }
 
-  function refreshHexHalves() {
-    if (!stage) return;
-    stage.querySelectorAll(".hm-hex").forEach(function (el) {
-      var i = parseFloat(el.style.getPropertyValue("--i")) || 0;
-      var n = parseFloat(el.style.getPropertyValue("--n")) || 1;
-      var phase = parseFloat(el.style.getPropertyValue("--phase")) || 0;
-      var ringSpin = el.classList.contains("hm-hex--outer") ? spin.outer : spin.inner;
-      el.dataset.half = halfForIndex(i, n, phase, ringSpin);
-    });
-  }
-
   function renderRings() {
     // Always show every housemate; status chips only restyle borders/badges.
     var kapamilya = housemates.filter(function (hm) {
@@ -322,7 +291,6 @@
     // Tighter radius so inner hexes sit a little closer to each other.
     renderRing(innerRing, innerList, 0.24, "inner", nestPhase);
     applySpinCss();
-    refreshHexHalves();
   }
 
   function stagePoint(e) {
@@ -383,7 +351,6 @@
       }
     });
     applySpinCss();
-    if (selectedId != null) refreshHexHalves();
     if (moving || anyDragActive()) spinRaf = requestAnimationFrame(tickInertia);
   }
 
@@ -429,7 +396,6 @@
     drag.lastAngle = pt.angle;
     drag.lastT = pt.t;
     applySpinCss();
-    if (selectedId != null) refreshHexHalves();
     e.preventDefault();
   }
 
