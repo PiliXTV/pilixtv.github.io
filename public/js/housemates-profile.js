@@ -1,14 +1,17 @@
 /* PBB Collab 3.0 Housemates Profile — dual hexagon rings */
 (function () {
-  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.39";
+  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.40";
   var IMG_DIR = "/ranker/assets/housemates/";
-  var IMG_VER = "3.0.39";
+  var IMG_VER = "3.0.40";
   var panel = document.getElementById("panel-profiles");
   if (!panel) return;
 
   var stage = document.getElementById("hm-orbit-stage");
   var outerRing = document.getElementById("hm-orbit-outer");
   var innerRing = document.getElementById("hm-orbit-inner");
+  var center = document.getElementById("hm-orbit-center");
+  var focus = document.getElementById("hm-orbit-focus");
+  var logo = document.getElementById("hm-orbit-logo");
   var detail = document.getElementById("hm-profile-detail");
   var filterRoot = document.getElementById("hm-profile-filters");
 
@@ -137,29 +140,39 @@
     return "safe";
   }
 
-  function hexClass(hm, ring) {
-    var parts = ["hm-hex", ring === "outer" ? "hm-hex--outer" : "hm-hex--inner"];
-    parts.push(hm.kapamilya ? "hm-hex--kapamilya" : "hm-hex--kapuso");
+  function hexStatusClass(hm) {
+    var parts = [hm.kapamilya ? "hm-hex--kapamilya" : "hm-hex--kapuso"];
     // Status chrome only when that status filter is active — never hide housemates.
     if (statusHighlight(hm, "evicted")) parts.push("hm-hex--evicted");
     else if (wantsSafeBorder(hm)) parts.push("hm-hex--safe");
     if (statusHighlight(hm, "nominated")) parts.push("hm-hex--nominated");
     if (statusHighlight(hm, "immunity")) parts.push("hm-hex--immunity");
+    return parts.join(" ");
+  }
+
+  function hexClass(hm, ring) {
+    var parts = ["hm-hex", ring === "outer" ? "hm-hex--outer" : "hm-hex--inner"];
+    parts.push(hexStatusClass(hm));
     if (selectedId === hm.id) parts.push("is-active");
     return parts.join(" ");
   }
 
-  function makeHex(hm, index, total, radiusFactor, ring, phaseDeg) {
-    var el = document.createElement("button");
-    el.type = "button";
-    el.className = hexClass(hm, ring);
-    el.style.setProperty("--i", String(index));
-    el.style.setProperty("--n", String(Math.max(total, 1)));
-    el.style.setProperty("--radius-factor", String(radiusFactor));
-    el.style.setProperty("--phase", String(phaseDeg || 0) + "deg");
-    el.setAttribute("aria-label", hm.fullname + " profile");
-    el.dataset.id = String(hm.id);
+  function normalizeAngle(deg) {
+    var a = deg % 360;
+    if (a < 0) a += 360;
+    return a;
+  }
 
+  function halfForIndex(index, total, phaseDeg, spinDeg) {
+    // CSS places i=0 at the top; 0–90 / 270–360 = top half.
+    var angle = normalizeAngle(
+      (360 * index) / Math.max(total, 1) + (phaseDeg || 0) + (spinDeg || 0)
+    );
+    return angle <= 90 || angle >= 270 ? "top" : "bottom";
+  }
+
+  function fillHexChrome(root, hm, opts) {
+    opts = opts || {};
     var bob = document.createElement("div");
     bob.className = "hm-hex__bob";
 
@@ -172,15 +185,17 @@
     var img = document.createElement("img");
     img.src = hm.image;
     img.alt = hm.shortname;
-    img.loading = "lazy";
+    img.loading = opts.eager ? "eager" : "lazy";
     img.draggable = false;
     photo.appendChild(img);
     frame.appendChild(photo);
 
-    var nick = document.createElement("span");
-    nick.className = "hm-hex__nickname";
-    nick.textContent = hm.shortname;
-    frame.appendChild(nick);
+    if (!opts.hideNickname) {
+      var nick = document.createElement("span");
+      nick.className = "hm-hex__nickname";
+      nick.textContent = hm.shortname;
+      frame.appendChild(nick);
+    }
 
     if (statusHighlight(hm, "nominated") && !hm.evicted) {
       var stamp = document.createElement("span");
@@ -190,7 +205,7 @@
     }
 
     bob.appendChild(frame);
-    el.appendChild(bob);
+    root.appendChild(bob);
 
     // Badge on the hex button (not bob) so bob's float filter cannot clip it.
     if (statusHighlight(hm, "immunity") && !hm.evicted) {
@@ -198,23 +213,69 @@
       badge.className = "hm-hex__badge";
       badge.title = "Immunity";
       badge.innerHTML = '<i class="fas fa-shield-halved" aria-hidden="true"></i>';
-      el.appendChild(badge);
+      root.appendChild(badge);
+    }
+  }
+
+  function makeHex(hm, index, total, radiusFactor, ring, phaseDeg) {
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = hexClass(hm, ring);
+    el.style.setProperty("--i", String(index));
+    el.style.setProperty("--n", String(Math.max(total, 1)));
+    el.style.setProperty("--radius-factor", String(radiusFactor));
+    el.style.setProperty("--phase", String(phaseDeg || 0) + "deg");
+    el.setAttribute("aria-label", hm.fullname + " profile");
+    el.dataset.id = String(hm.id);
+    el.dataset.half = halfForIndex(
+      index,
+      total,
+      phaseDeg || 0,
+      ring === "outer" ? spin.outer : spin.inner
+    );
+    fillHexChrome(el, hm, {});
+    return el;
+  }
+
+  function renderFocus(hm) {
+    if (!focus || !center || !logo) return;
+    if (!hm) {
+      focus.hidden = true;
+      focus.innerHTML = "";
+      focus.className = "hm-orbit-focus";
+      logo.hidden = false;
+      center.classList.remove("is-focus");
+      return;
     }
 
-    return el;
+    logo.hidden = true;
+    focus.hidden = false;
+    focus.className = "hm-orbit-focus " + hexStatusClass(hm);
+    focus.innerHTML = "";
+    fillHexChrome(focus, hm, { eager: true, hideNickname: false });
+    center.classList.add("is-focus");
+  }
+
+  function clearSelection() {
+    selectedId = null;
+    renderFocus(null);
+    renderDetail(null);
+    if (stage) stage.classList.remove("is-detail");
+    renderRings();
   }
 
   function selectHousemate(id) {
     var hm = byId[id];
     if (!hm) return;
+    if (selectedId === hm.id) {
+      clearSelection();
+      return;
+    }
     selectedId = hm.id;
+    if (stage) stage.classList.add("is-detail");
+    renderFocus(hm);
     renderDetail(hm);
     renderRings();
-    if (detail) {
-      try {
-        detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } catch (err) {}
-    }
   }
 
   function renderRing(container, list, radiusFactor, ring, phaseDeg) {
@@ -230,6 +291,17 @@
   function applySpinCss() {
     if (outerRing) outerRing.style.setProperty("--spin", spin.outer + "deg");
     if (innerRing) innerRing.style.setProperty("--spin", spin.inner + "deg");
+  }
+
+  function refreshHexHalves() {
+    if (!stage) return;
+    stage.querySelectorAll(".hm-hex").forEach(function (el) {
+      var i = parseFloat(el.style.getPropertyValue("--i")) || 0;
+      var n = parseFloat(el.style.getPropertyValue("--n")) || 1;
+      var phase = parseFloat(el.style.getPropertyValue("--phase")) || 0;
+      var ringSpin = el.classList.contains("hm-hex--outer") ? spin.outer : spin.inner;
+      el.dataset.half = halfForIndex(i, n, phase, ringSpin);
+    });
   }
 
   function renderRings() {
@@ -250,6 +322,7 @@
     // Tighter radius so inner hexes sit a little closer to each other.
     renderRing(innerRing, innerList, 0.24, "inner", nestPhase);
     applySpinCss();
+    refreshHexHalves();
   }
 
   function stagePoint(e) {
@@ -310,6 +383,7 @@
       }
     });
     applySpinCss();
+    if (selectedId != null) refreshHexHalves();
     if (moving || anyDragActive()) spinRaf = requestAnimationFrame(tickInertia);
   }
 
@@ -355,6 +429,7 @@
     drag.lastAngle = pt.angle;
     drag.lastT = pt.t;
     applySpinCss();
+    if (selectedId != null) refreshHexHalves();
     e.preventDefault();
   }
 
@@ -375,16 +450,16 @@
   }
 
   function renderDetail(hm) {
-    if (!detail || !hm) return;
+    if (!detail) return;
+    if (!hm) {
+      detail.classList.remove("is-open");
+      detail.innerHTML = "";
+      return;
+    }
     detail.classList.add("is-open");
     detail.style.setProperty("--detail-border", hm.kapamilya ? "#dc2626" : "#2563eb");
+    // Photo lives in the center focus hex; details sit under it.
     detail.innerHTML =
-      '<div class="hm-profile-detail__head">' +
-      '<div class="hm-profile-detail__photo"><img src="' +
-      hm.image +
-      '" alt="' +
-      escapeHtml(hm.shortname) +
-      '" /></div>' +
       '<div class="hm-profile-detail__meta">' +
       "<h2>" +
       escapeHtml(hm.fullname) +
@@ -392,7 +467,7 @@
       '<p class="hm-profile-detail__moniker">' +
       escapeHtml(hm.moniker || "—") +
       "</p>" +
-      "</div></div>" +
+      "</div>" +
       '<div class="hm-profile-detail__grid">' +
       '<div class="hm-profile-detail__item"><span>Full Name</span><strong>' +
       escapeHtml(hm.fullname || "—") +
@@ -453,6 +528,10 @@
       statusFilters[status] = !statusFilters[status];
     }
     syncFilterUi();
+    if (selectedId != null && byId[selectedId]) {
+      renderFocus(byId[selectedId]);
+      renderDetail(byId[selectedId]);
+    }
     renderRings();
   }
 

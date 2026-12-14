@@ -27,7 +27,7 @@
     />
     <link rel="stylesheet" href="/live-stream4.css" />
     <link rel="stylesheet" href="/app-shell.css" />
-    <link rel="stylesheet" href="/housemates-profile.css" />
+    <link rel="stylesheet" href="/housemates-profile.css?v=3.0.40" />
     <link rel="stylesheet" href="/ranker/styles.css" />
     <link rel="stylesheet" href="/ranker/ranker-theme.css" />
     <script src="https://cdn.jsdelivr.net/npm/shaka-player@4.3.6/dist/shaka-player.compiled.js"></script>
@@ -159,18 +159,23 @@
       </div>
 
       <div class="hm-orbit-stage" id="hm-orbit-stage" aria-label="Housemate circles">
-        <div class="hm-orbit-center">
-          <img src="/ranker/assets/logo_pbb_collab.png" alt="" />
+        <div class="hm-orbit-center" id="hm-orbit-center">
+          <img
+            class="hm-orbit-center__logo"
+            id="hm-orbit-logo"
+            src="/ranker/assets/logo_pbb_collab.png"
+            alt=""
+          />
+          <div class="hm-orbit-focus" id="hm-orbit-focus" hidden></div>
+          <div
+            class="hm-profile-detail"
+            id="hm-profile-detail"
+            aria-live="polite"
+          ></div>
         </div>
         <div class="hm-orbit-ring" id="hm-orbit-outer" aria-label="Outer circle"></div>
         <div class="hm-orbit-ring" id="hm-orbit-inner" aria-label="Inner circle"></div>
       </div>
-
-      <div
-        class="hm-profile-detail"
-        id="hm-profile-detail"
-        aria-live="polite"
-      ></div>
     </section>
 
     <section id="panel-livestream" role="tabpanel" hidden>
@@ -443,7 +448,7 @@
     <script src="/live-stream4.js"></script>
     <script src="/js/livestream-invite.js"></script>
     <script src="/js/stream-settings.js"></script>
-    <script src="/js/housemates-profile.js"></script>
+    <script src="/js/housemates-profile.js?v=3.0.40"></script>
     <script src="/ranker/scripts/csv.js"></script>
     <script src="/ranker/scripts/dragdrop.js"></script>
     <script src="/ranker/scripts/housematesort.js"></script>
