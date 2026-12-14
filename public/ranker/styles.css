@@ -818,11 +818,62 @@ body.nominated-float-open {
 
 .nominated-float__card {
   --card-rot: -5deg;
+  --card-team: #c8102e;
   margin: 0;
   width: min(150px, 28vw);
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.28));
   transform: rotate(var(--card-rot));
   animation: nominatedCardIn 0.45s ease-out both;
+  background: #fffdf8;
+  border: 5px solid var(--card-team);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.nominated-float__card--kapamilya {
+  --card-team: #c8102e;
+}
+
+.nominated-float__card--kapuso {
+  --card-team: #0057b8;
+}
+
+.nominated-float__photo {
+  position: relative;
+  z-index: 0;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #d7d7d7;
+}
+
+.nominated-float__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.nominated-float__name {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 6px 9px;
+  background: #f3ebe0;
+  color: var(--card-team);
+  font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
+  font-size: clamp(11px, 2.8vw, 15px);
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 .nominated-float__card:nth-child(2) {
@@ -845,22 +896,14 @@ body.nominated-float-open {
   animation-delay: 0.3s;
 }
 
-.nominated-float__card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 2px;
-}
-
-.nominated-float__card--fallback {
-  aspect-ratio: 225 / 280;
+.nominated-float__card--fallback .nominated-float__name {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 253, 248, 0.92);
-  color: #2a1f16;
-  font-family: "Archivo Black", "Arial Black", Impact, sans-serif;
-  font-size: 18px;
+  min-height: 120px;
+  background: #fffdf8;
+  border-top: 0;
 }
 
 .nominated-float__empty {
