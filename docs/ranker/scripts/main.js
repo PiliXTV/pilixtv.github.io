@@ -7,7 +7,7 @@ var pendingRankingIds = null;
 document.addEventListener("DOMContentLoaded", async function () {
   ranking = newRanking();
   pendingRankingIds = parseRankingIdsFromUrl();
-  await readFromCSV("/ranker/housemate_info.csv?v=3.0.47");
+  await readFromCSV("/ranker/housemate_info.csv?v=3.0.48");
   if (pendingRankingIds) {
     applyRankingIds(pendingRankingIds);
   }
