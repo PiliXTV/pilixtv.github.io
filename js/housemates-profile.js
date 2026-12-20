@@ -1,8 +1,8 @@
 /* PBB Collab 3.0 Housemates Profile — dual hexagon rings */
 (function () {
-  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.48";
+  var CSV_URL = "/ranker/housemate_info.csv?v=3.0.49";
   var IMG_DIR = "/ranker/assets/housemates/";
-  var IMG_VER = "3.0.47";
+  var IMG_VER = "3.0.49";
   var panel = document.getElementById("panel-profiles");
   if (!panel) return;
 

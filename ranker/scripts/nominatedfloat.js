@@ -24,7 +24,7 @@ function nominatedPhotoSrc(housemate) {
       ? HOUSEMATE_PHOTO_DIR
       : "/ranker/assets/housemates/";
   var ver =
-    typeof HOUSEMATE_PHOTO_VER === "string" ? HOUSEMATE_PHOTO_VER : "3.0.47";
+    typeof HOUSEMATE_PHOTO_VER === "string" ? HOUSEMATE_PHOTO_VER : "3.0.49";
   return (
     dir + String(housemate.shortname).toLowerCase() + ".png?v=" + ver
   );
